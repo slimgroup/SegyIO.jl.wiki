@@ -4,7 +4,7 @@ SegyIO's `segy_read` function is used to read entire SEGY files. The file will b
 First start up Julia, load the package, and move into the directory storing the example SEGY file.
     
     julia> using SegyIO
-    julia> cd(Pkg.dir("SegyIO")*"/src/data/")
+    julia> cd(joinpath(SegyIO.myRoot,"data"))
 
 Reading a file is a simple as passing the file path to the reader
 
@@ -12,7 +12,7 @@ Reading a file is a simple as passing the file path to the reader
 
 Of course, the file does not need to be in the pwd.
 
-    julia> block = segy_read(Pkg.dir("SegyIO")*"/src/data/overthrust_2D_shot_1_20.segy");
+    julia> block = segy_read(joinpath(SegyIO.myRoot,"data","overthrust_2D_shot_1_20.segy"));
 
 SegyIO currently requires fixed trace length (variable trace length might be added in the future), and will warn if the fixed trace length flag is not set in the file header.
 
@@ -59,18 +59,18 @@ Show methods for BinaryTraceHeaders and FileHeaders are provided
 
 SegyIO provides the option of reading only user-specified BinaryTraceHeader values from disk. This allows the reader to only focus on what matters, and can improve performance considerably. 
 
-    julia> @elapsed segy_read(Pkg.dir("SegyIO")*"/src/data/overthrust_2D_shot_1_20.segy")
+    julia> @elapsed segy_read(joinpath(SegyIO.myRoot,"data","overthrust_2D_shot_1_20.segy"));
     0.105732397
 
-    julia> @elapsed segy_read(Pkg.dir("SegyIO")*"/src/data/overthrust_2D_shot_1_20.segy", ["SourceX"; "SourceY"])
+    julia> @elapsed segy_read(joinpath(SegyIO.myRoot,"data","overthrust_2D_shot_1_20.segy"), ["SourceX"; "SourceY"])
     0.012128395
 
 SegyIO's performance comes from parsing metadata in memory. This can be toggled using the buffer keyword.
 
-    julia> @elapsed segy_read(Pkg.dir("SegyIO")*"/src/data/overthrust_2D_shot_1_20.segy", buffer=false)
+    julia> @elapsed segy_read(joinpath(SegyIO.myRoot,"data","overthrust_2D_shot_1_20.segy"), buffer=false)
     2.640242233
 
-    julia> @elapsed segy_read(Pkg.dir("SegyIO")*"/src/data/overthrust_2D_shot_1_20.segy", ["SourceX"; "SourceY"], buffer=false)
+    julia> @elapsed segy_read(joinpath(SegyIO.myRoot,"data","overthrust_2D_shot_1_20.segy"), ["SourceX"; "SourceY"], buffer=false)
     0.069372419
 
 To get all values of a BinaryTraceHeader field for an entire block, use **get_header**

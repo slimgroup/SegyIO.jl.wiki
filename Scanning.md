@@ -10,12 +10,12 @@ The scanner is designed to be multi-scale, meaning that your workflow will stay 
 
 A scanned volume provides a higher level of abstraction, removing the need for a user to directly manage individual files. Scanning a file (or a group of files) returns a `SeisCon` object, which contains the necessary information to partition the volume into more managable pieces and directly access these partitions. By default, the scanner will automatically partition the volume when the source location changes.
 
-The `/src/data/` directory contains 4 SEGY files generated from the Overthrust model, each containing roughly 20 shots. Scanning these 4 files into a `SeisCon` object will allow direct access to these shots without duplicating any memory.
+The `data/` directory contains 4 SEGY files generated from the Overthrust model, each containing roughly 20 shots. Scanning these 4 files into a `SeisCon` object will allow direct access to these shots without duplicating any memory.
 
     julia> using SegyIO
 
-    julia> dir2scan = Pkg.dir("SegyIO")*"/src/data/"
-    "/home/slim/klensink/.julia/v0.6/SegyIO/src/data/"
+    julia> dir2scan = joinpath(SegyIO.myRoot,"data/")
+    ".../SegyIO/data/"
 
     julia> file_filter = "overthrust"
     "overthrust"
@@ -26,11 +26,11 @@ The `/src/data/` directory contains 4 SEGY files generated from the Overthrust m
      "GroupY"
 
     julia> s = segy_scan(dir2scan, file_filter, keys);
-    Scanning ... SegyIO/src/data/overthrust_2D_shot_1_20.segy
-    Scanning ... SegyIO/src/data/overthrust_2D_shot_21_40.segy
-    Scanning ... SegyIO/src/data/overthrust_2D_shot_41_60.segy
-    Scanning ... SegyIO/src/data/overthrust_2D_shot_61_80.segy
-    Scanning ... SegyIO/src/data/overthrust_2D_shot_81_97.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_1_20.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_21_40.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_41_60.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_61_80.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_81_97.segy
 
     julia> length(s)
     97
@@ -43,7 +43,7 @@ The scanner automatically detected 97 shots, and created metadata summaries for 
 The first three fields contain the file path, the start byte, and end byte of the partition. The last field is a dictionary containing the minimum and maximum value for each `key` within the partition.
 
     julia> s.blocks[1]
-    SegyIO.BlockScan(".../SegyIO/src/data/overthrust_2D_shot_1_20.segy", 3600, 415588, Dict("SourceX"=>Int32[400, 400],"SourceY"=>Int32[0, 0],"GroupX"=>Int32[100, 6400],"GroupY"=>Int32[0, 0]))
+    SegyIO.BlockScan(".../SegyIO/data/overthrust_2D_shot_1_20.segy", 3600, 415588, Dict("SourceX"=>Int32[400, 400],"SourceY"=>Int32[0, 0],"GroupX"=>Int32[100, 6400],"GroupY"=>Int32[0, 0]))
 
     julia> fieldnames(BlockScan)
     4-element Array{Symbol,1}:
@@ -84,8 +84,8 @@ By default, `segy_scan` distributes files queued for scanning to all workers in 
 
     julia> @everywhere using SegyIO
 
-    julia> dir2scan = Pkg.dir("SegyIO")*"/src/data/"
-    "/home/slim/klensink/.julia/v0.6/SegyIO/src/data/"
+    julia> dir2scan = joinpath(SegyIO.myRoot,"data")
+    ".../SegyIO/data/"
 
     julia> file_filter = "overthrust"
     "overthrust"
@@ -96,20 +96,20 @@ By default, `segy_scan` distributes files queued for scanning to all workers in 
      "GroupY"
     
     julia> s = segy_scan(dir2scan, file_filter, keys);
-        From worker 2:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_1_20.segy
-        From worker 4:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_41_60.segy
-        From worker 3:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_21_40.segy
-        From worker 5:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_61_80.segy
-        From worker 2:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_81_97.segy
+        From worker 2:  Scanning ... .../SegyIO/data/overthrust_2D_shot_1_20.segy
+        From worker 4:  Scanning ... .../SegyIO/data/overthrust_2D_shot_41_60.segy
+        From worker 3:  Scanning ... .../SegyIO/data/overthrust_2D_shot_21_40.segy
+        From worker 5:  Scanning ... .../SegyIO/data/overthrust_2D_shot_61_80.segy
+        From worker 2:  Scanning ... .../SegyIO/data/overthrust_2D_shot_81_97.segy
 
 The optional keyword argument `pool` can be set to define a different worker pool to distribute across.
 
     julia> s = segy_scan(dir2scan, file_filter, keys, pool = WorkerPool(workers()[1:2]));
-        From worker 2:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_1_20.segy
-        From worker 3:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_21_40.segy
-        From worker 2:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_41_60.segy
-        From worker 3:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_61_80.segy
-        From worker 2:  Scanning ... /SegyIO/src/data/overthrust_2D_shot_81_97.segy
+        From worker 2:  Scanning ... .../SegyIO/data/overthrust_2D_shot_1_20.segy
+        From worker 3:  Scanning ... .../SegyIO/data/overthrust_2D_shot_21_40.segy
+        From worker 2:  Scanning ... .../SegyIO/data/overthrust_2D_shot_41_60.segy
+        From worker 3:  Scanning ... .../SegyIO/data/overthrust_2D_shot_61_80.segy
+        From worker 2:  Scanning ... .../SegyIO/data/overthrust_2D_shot_81_97.segy
 
 ### Chunking 
 
@@ -118,19 +118,19 @@ Inorder to scan files larger than memory, the scanner reads `chunksize` MB of da
 The default `chunksize` is 1024 MB, and can be modified using the `chunksize` keyword argument in `segy_scan`. Increasing `chunksize` yields moderate performance gains at the expensive of increased peak memory.
 
     julia> @time s = segy_scan(dir2scan, file_filter, keys);
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_1_20.segy
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_21_40.segy
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_41_60.segy
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_61_80.segy
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_81_97.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_1_20.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_21_40.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_41_60.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_61_80.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_81_97.segy
       0.077360 seconds (384.77 k allocations: 5.013 GiB, 10.37% gc time)
 
     julia> @time s = segy_scan(dir2scan, file_filter, keys, chunksize = 10);
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_1_20.segy
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_21_40.segy
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_41_60.segy
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_61_80.segy
-    Scanning ... /SegyIO/src/data/overthrust_2D_shot_81_97.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_1_20.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_21_40.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_41_60.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_61_80.segy
+    Scanning ... .../SegyIO/data/overthrust_2D_shot_81_97.segy
       0.110804 seconds (385.64 k allocations: 103.844 MiB, 4.85% gc time)
     
 The performance hit of using a small chunk size becomes more pronounced at scale. The timings below are from scanning a 330 GB file using a 1 GB and a 20 GB `chunksize` respectively.

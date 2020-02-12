@@ -113,7 +113,7 @@ The optional keyword argument `pool` can be set to define a different worker poo
 
 ### Chunking 
 
-Inorder to scan files larger than memory, the scanner reads `chunksize` MB of data into an IOBuffer at a time inorder to process the data in memory. This allows the scanner to scale to any file size, and has the added benefit of reducing the number of calls to read from the disk.  
+Inorder to scan files larger than memory, the scanner reads `chunksize` MB of data into an IOBuffer at a time in order to process the data in memory. This allows the scanner to scale to any file size, and has the added benefit of reducing the number of calls to read from the disk.  
 
 The default `chunksize` is 1024 MB, and can be modified using the `chunksize` keyword argument in `segy_scan`. Increasing `chunksize` yields moderate performance gains at the expensive of increased peak memory.
 

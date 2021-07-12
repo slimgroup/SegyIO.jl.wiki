@@ -5,6 +5,11 @@ SeisBlocks can be written back onto the disk as a SEGY file using the writer `se
     julia> segy_write("testwrite.segy", block)
     WARNING: DataSampleFormat not supported for writing. Attempting to convert to IEEE Float32
 
+SeisBlocks can also be read and written one by one into an exsiting SEGY file using the writer `segy_write_append`
+
+#### Example
+	julia> segy_write_append("testwrite.segy", new_block)
+
 SeisBlock can currently read data in IBMFloat32(DSF 1) and IEEE Float32 (DSF 5), however it will convert IBMFloat32 data to IEEE Float32 when writing.
 
 ### Constructing a SeisBlock
